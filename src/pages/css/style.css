@@ -1,0 +1,197 @@
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+*::-webkit-scrollbar {
+    display: none;
+}
+
+body {
+    margin: 0;
+    font-family: sans-serif;
+}
+
+.Container {
+    width: 100%;
+    display: flex;
+}
+
+#select {
+    flex-grow: 4;
+}
+
+.file-item {
+    padding: 8px;
+    border-bottom: 1px solid #333;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+}
+
+.file-item img {
+    width: 50px;
+    height: 50px;
+    object-fit: cover;
+    margin-right: 10px;
+}
+
+.progress {
+    width: 100%;
+    height: 10px;
+    background: #ddd;
+    margin-top: 10px;
+}
+
+.bar {
+    height: 100%;
+    width: 0%;
+    background: green;
+}
+
+#viewer {
+    margin-top: 20px;
+    display: flex;
+    justify-content: center;
+}
+
+#stopButton {
+    margin-top: 20px;
+    padding: 10px 20px;
+    background: red;
+    color: #fff;
+    border: none;
+    cursor: pointer;
+}
+
+/* video side css  */
+.font {
+    visibility: visible !important;
+    opacity: 1 !important;
+    border: none;
+}
+
+.fa-bars {
+    right: -30px;
+    font-size: 25px;
+    cursor: pointer;
+    position: absolute;
+    top: 0px;
+    color: #111;
+    transition: .6s ease;
+}
+
+.fa-close {
+    font-size: 25px;
+    cursor: pointer;
+    position: absolute;
+    right: 10px;
+    top: 10px;
+    transition: .6s ease;
+}
+
+
+video {
+    height: 100%;
+    width: 100%;
+}
+
+/* video side css  */
+
+.sidebar {
+    position: relative;
+    width: 300px;
+    background: #ffffff;
+    color: #000000;
+    height: calc(100vh - 58px);
+    transition: .6s cubic-bezier(0.59, 0.98, 0.02, 1.39);
+    z-index: 99;
+}
+
+.mainvideo {
+    width: 100%;
+    margin-top: 8px;
+}
+
+.Prvideo {}
+
+.Prvideo {
+    margin-top: 20px;
+    background: #ffffff;
+    color: #000000;
+    padding: 10px;
+}
+
+@media (max-width: 800px) {
+    .Container {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        position: absolute;
+    }
+
+    .vediolist {
+        width: 100%;
+    }
+
+}
+
+@media screen and (min-width: 1200px) {
+    .mainvideo {
+        width: 80%;
+        margin-top: 10px;
+    }
+
+    .Container {
+        justify-content: space-evenly;
+    }
+}
+
+
+/* card design  */
+#videoList {
+    height: calc(100vh - 100px);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    justify-content: center;
+    gap: 1em;
+    overflow-y: scroll;
+}
+
+#videoList::-webkit-scrollbar {
+    display: none;
+}
+
+.card {
+    background-color: #ffffff;
+    box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2);
+    transition: 0.3s;
+}
+
+.card:hover {
+    box-shadow: 0 8px 16px 0 rgba(0, 0, 0, 0.2);
+}
+
+.card img {
+    width: 100%;
+    height: auto;
+    max-height: 150px;
+    object-fit: cover;
+}
+
+
+.Pcard {
+    padding: 2px 16px;
+}
+
+.Pcard p {
+    color: rgb(0, 0, 0);
+    margin: 5px;
+    font-size: 18px;
+    overflow-wrap: break-word;
+    word-break: break-word;
+}
+
+/* card design  */

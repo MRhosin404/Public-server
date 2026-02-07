@@ -1,0 +1,35 @@
+.search-bar-wrapper .searchbar:focus {
+    box-shadow: none;
+    outline: none;
+}
+
+.searchbar {
+    display: block;
+    width: 100%;
+    padding: .375rem .75rem;
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.5;
+    color: var(--bs-body-color);
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    background-color: #3a4147;
+    background-clip: padding-box;
+    border: var(--bs-border-width) solid black;
+    border-radius: var(--bs-border-radius);
+    transition: border-color .15s ease-in-out, box-shadow .15s ease-in-out;
+}
+
+.searchbar:focus {
+    color: gray;
+    background-color: #3a4147;
+    border-color: black;
+    outline: 0;
+    box-shadow: 0 0 0 .25rem rgba(44, 44, 44, 0.25);
+}
+
+.searchbar::placeholder {
+    color: #6c757d;
+    opacity: 1;
+}

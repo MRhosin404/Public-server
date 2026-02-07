@@ -1,0 +1,161 @@
+@import url(https://fonts.googleapis.com/css?family=PT+Sans);
+
+html,
+body {
+    box-sizing: border-box;
+    padding: 0;
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f2f2f2
+}
+
+.wrapper {
+    min-height: 10vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 16px
+}
+
+.card {
+    background: #fff;
+    width: 100%;
+    max-width: 900px;
+    border-radius: 8px;
+    padding: 5px
+}
+
+h1 {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 20px
+}
+
+label {
+    font-size: 14px;
+    margin-bottom: 6px;
+    display: block
+}
+
+input,
+textarea,
+select {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 14px;
+    border: 1px solid #ccc;
+    border-radius: 4px
+}
+
+textarea {
+    min-height: 120px
+}
+
+/* Drag & Drop */
+.drop-zone {
+    border: 2px dashed #aaa;
+    border-radius: 6px;
+    padding: 20px;
+    text-align: center;
+    color: #555;
+    cursor: pointer;
+}
+
+.drop-zone.dragover {
+    border-color: #0066ff;
+    background: #f0f6ff
+}
+
+.preview video,
+.preview img {
+    width: 100%;
+    margin-top: 10px;
+    border-radius: 4px
+}
+
+/* Progress bar */
+.progress-wrap {
+    margin-top: 10px
+}
+
+.progress {
+    width: 100%;
+    height: 10px;
+    background: #e5e5e5;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    height: 100%;
+    width: 0%;
+    background: var(--progress-color, #0066ff);
+    transition: width .3s;
+}
+
+/* Mobile */
+@media(max-width:768px) {
+    .form-grid {
+        grid-template-columns: 1fr
+    }
+}
+
+/* pi chart here */
+.progress-pie-chart {
+    --size: 200px;
+    width: var(--size);
+    height: var(--size);
+    border-radius: 50%;
+    position: relative;
+    background: conic-gradient(#81CE97 calc(var(--p) * 1%),
+            #E5E5E5 0%);
+    margin: 20px auto 10px;
+    display: block;
+}
+
+@media (max-width: 480px) {
+    .progress-pie-chart {
+        --size: 140px;
+    }
+
+    .ppc-percents span {
+        font-size: 1.8em;
+    }
+}
+
+.ppc-percents {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+
+
+    width: calc(var(--size) / 1.15);
+
+    height: calc(var(--size) / 1.15);
+    background: #fff;
+
+    border-radius: 50%;
+
+    display: table;
+    text-align: center;
+}
+
+.pcc-percents-wrapper {
+    display: table-cell;
+    vertical-align: middle;
+}
+
+.ppc-percents span {
+    display: block;
+    font-size: 2.6em;
+    font-weight: bold;
+    color: #81CE97;
+}
+
+/* pi chart here */

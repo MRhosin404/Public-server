@@ -1,0 +1,97 @@
+@import url(https://fonts.googleapis.com/css?family=PT+Sans);
+
+.logo {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    /* Reduced gap for better fit */
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.logo-icon {
+    width: 40px;
+    /* Reduced from 50px for standard nav height */
+    height: 40px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #ff004c, #ff9900);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 0 20px rgba(255, 80, 0, 0.4);
+    animation: pulse 3s infinite;
+}
+
+.logo-icon::before {
+    content: '';
+    width: 0;
+    height: 0;
+    border-left: 14px solid white;
+    border-top: 9px solid transparent;
+    border-bottom: 9px solid transparent;
+    margin-left: 3px;
+}
+
+.logo-text {
+    font-size: 24px;
+    /* Reduced from 38px to fit in navbar */
+    font-weight: 800;
+    letter-spacing: 1px;
+    background: linear-gradient(90deg, #ffffff, #ff9a3c);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.logo-text span {
+    color: #ff004c;
+    -webkit-text-fill-color: #ff004c;
+}
+
+/* --- RESPONSIVE FIXES --- */
+
+@media (max-width: 991px) {
+    .navbar-collapse {
+        background: #212529;
+        /* Dark background for mobile menu */
+        padding: 15px;
+        border-radius: 8px;
+        margin-top: 10px;
+    }
+
+    .logo-text {
+        font-size: 20px;
+        /* Even smaller for very small phones */
+    }
+
+    .logo-icon {
+        width: 32px;
+        height: 32px;
+    }
+
+    .logo-icon::before {
+        border-left-width: 10px;
+        border-top-width: 7px;
+        border-bottom-width: 7px;
+    }
+}
+
+@keyframes pulse {
+    0% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.05);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
+/* Remove Bootstrap Button blue outline on focus */
+.btn:focus,
+.nav-link:focus {
+    box-shadow: none !important;
+}

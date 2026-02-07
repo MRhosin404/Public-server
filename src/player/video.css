@@ -1,0 +1,126 @@
+video {
+    position: relative;
+    height: 400px;
+    width: 600px;
+}
+
+.video-parent {
+    position: relative;
+}
+
+.leftside {
+    position: absolute;
+    height: 100%;
+    width: 40%;
+    top: 0;
+    z-index: 1;
+}
+
+.rightside {
+    position: absolute;
+    height: 100%;
+    width: 40%;
+    top: 0;
+    right: 0;
+    z-index: 1;
+}
+
+/* controls var color setthins */
+.video-js .vjs-control-bar {
+    height: 5em;
+    z-index: 9999;
+}
+
+.video-js .vjs-volume-level {
+    background-color: rgb(236, 226, 75) !important;
+}
+
+.video-js .vjs-play-progress {
+    background-color: rgb(236, 226, 75) !important;
+}
+
+.video-js .vjs-play-progress:before {
+    color: rgb(74, 218, 74);
+}
+
+.volume {
+    background-color: #000000 !important;
+}
+
+
+.video-js .vjs-play-control {
+    color: yellow !important;
+    top: 10px;
+}
+
+
+.video-js .vjs-mute-control {
+    color: yellow;
+    top: 10px;
+}
+
+
+.video-js .vjs-time-control {
+    top: 10px;
+    color: yellow;
+}
+
+.video-js .vjs-control {
+    color: yellow;
+}
+
+.video-js .vjs-picture-in-picture-control {
+    top: 10px;
+}
+
+.video-js .vjs-fullscreen-control {
+    top: 10px;
+}
+
+.video-js .vjs-volume-panel .vjs-volume-control {
+    top: 10px;
+}
+
+
+
+
+
+.video-parent {
+    position: relative;
+    width: 100%;
+    max-width: 900px;
+    margin: auto;
+    cursor: pointer;
+}
+
+.center-play-btn {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 80px;
+    color: white;
+    background: rgba(0, 0, 0, 0.5);
+    border-radius: 50%;
+    width: 120px;
+    height: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    pointer-events: none;
+    transition: 0.3s;
+}
+
+.video-parent:hover .center-play-btn {
+    transform: translate(-50%, -50%) scale(1.1);
+}
+
+.custom {
+    top: 0;
+    height: 4rem;
+}
+
+.custom h2 {
+    margin-left: 10px;
+}

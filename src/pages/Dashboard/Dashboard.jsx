@@ -1,0 +1,233 @@
+/**
+ * File: src/components/Dashboard/Dashboard.jsx
+ * Supports: All video formats (MP4, MKV, AVI, etc.)
+ */
+import React, { useEffect, useRef, useState } from 'react';
+import { Badge } from 'react-bootstrap';
+import Navigation from '../Navigation';
+import "../css/upload.css"
+
+const Dashboard = ({ user, setUser }) => {
+    const dropZoneRef = useRef(null);
+    const videoInputRef = useRef(null);
+    const thumbInputRef = useRef(null);
+    const previewRef = useRef(null);
+    const progressBarRef = useRef(null);
+    const uploadPieChartRef = useRef(null);
+    // ✅ Use API_BASE from .env
+    const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:5000";
+
+    const [progress, setProgress] = useState(0);
+
+    function updateProgressUI(percent) {
+        const p = Math.round(percent);
+        setProgress(p);
+        if (progressBarRef.current) progressBarRef.current.style.width = p + '%';
+        if (uploadPieChartRef.current) {
+            uploadPieChartRef.current.style.setProperty('--p', p);
+            const span = uploadPieChartRef.current.querySelector('span');
+            if (span) span.textContent = p + '%';
+        }
+    }
+
+    useEffect(() => {
+        const dropZone = dropZoneRef.current;
+        const videoInput = videoInputRef.current;
+        const thumbInput = thumbInputRef.current;
+        const preview = previewRef.current;
+
+        if (!dropZone || !videoInput || !preview) return;
+
+        dropZone.onclick = () => videoInput.click();
+        dropZone.ondragover = e => {
+            e.preventDefault();
+            dropZone.classList.add('dragover');
+        };
+        dropZone.ondragleave = () => dropZone.classList.remove('dragover');
+        dropZone.ondrop = e => {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+            videoInput.files = e.dataTransfer.files;
+            previewFiles();
+        };
+
+        videoInput.onchange = previewFiles;
+        if (thumbInput) thumbInput.onchange = previewFiles;
+
+        function previewFiles() {
+            preview.innerHTML = '';
+
+            if (videoInput.files && videoInput.files[0]) {
+                const file = videoInput.files[0];
+
+                // AUTO-FILL TITLE LOGIC
+                const fileNameWithOutExtension = file.name.replace(/\.[^/.]+$/, "");
+                const cleanTitle = fileNameWithOutExtension.replace(/[_-]/g, " ");
+                const titleInput = document.getElementById("title");
+                if (titleInput) titleInput.value = cleanTitle;
+
+                // Handle Video Preview
+                Array.from(videoInput.files).forEach(file => {
+                    const ext = file.name.split('.').pop().toLowerCase();
+                    const browserSupported = ['mp4', 'webm', 'ogg'].includes(ext);
+
+                    if (!browserSupported) {
+                        // Show info box for formats like MKV/AVI/WMV that browsers can't play natively
+                        const info = document.createElement('div');
+                        info.className = "alert alert-warning mt-2 small";
+                        info.innerHTML = `<strong>${file.name}</strong><br/>Browser preview not supported for .${ext}, but it will upload and process correctly.`;
+                        preview.appendChild(info);
+                    } else {
+                        const video = document.createElement('video');
+                        video.src = URL.createObjectURL(file);
+                        video.controls = true;
+                        video.style.width = '100%';
+                        video.style.marginTop = '10px';
+                        video.style.borderRadius = '8px';
+                        preview.appendChild(video);
+                    }
+                });
+            }
+
+            if (thumbInput && thumbInput.files[0]) {
+                const img = document.createElement('img');
+                img.src = URL.createObjectURL(thumbInput.files[0]);
+                img.style.width = '100%';
+                img.style.marginTop = '10px';
+                img.style.borderRadius = '8px';
+                preview.appendChild(img);
+            }
+            updateProgressUI(0);
+        }
+
+        return () => {
+            dropZone.onclick = null;
+            videoInput.onchange = null;
+        };
+    }, []);
+
+    const handleSubmit = e => {
+        e.preventDefault();
+        const videoFile = videoInputRef.current.files[0];
+        if (!videoFile) return alert("Select video first");
+
+        const formData = new FormData();
+        const myRealName = user ? `${user.firstName} ${user.lastName}` : "Unknown User";
+
+        formData.append("userName", myRealName);
+        formData.append("title", document.getElementById("title").value);
+        formData.append("description", document.querySelector("textarea").value);
+        formData.append("category", document.querySelector("select").value);
+        formData.append("video", videoFile);
+
+        const xhr = new XMLHttpRequest();
+        xhr.open("POST", `${API_BASE}/api/videos/upload`);
+
+        xhr.upload.onprogress = e => {
+            if (e.lengthComputable) {
+                const percent = (e.loaded / e.total) * 100;
+                updateProgressUI(percent);
+            }
+        };
+
+        xhr.onload = () => {
+            if (xhr.status === 200) {
+                alert(`Upload Complete!`);
+                window.location.reload();
+            } else {
+                alert("Upload failed. Make sure the server is running.");
+                updateProgressUI(0);
+            }
+        };
+
+        xhr.send(formData);
+    };
+
+    if (!user || user.role !== "admin") {
+        return <div style={{ padding: "2rem" }}>Access denied. Admins only.</div>;
+    }
+
+    return (
+        <div className="dashboard-page bg-light min-vh-100">
+            <Navigation user={user} setUser={setUser} />
+
+            <div className="progress-pie-chart" id="uploadPieChart" ref={uploadPieChartRef} style={{ '--p': progress }}>
+                <div className="ppc-percents">
+                    <div className="pcc-percents-wrapper">
+                        <span>{progress}%</span>
+                    </div>
+                </div>
+            </div>
+
+            <div className="wrapper py-5">
+                <div className=" form-card card shadow-lg border-0 mx-auto" style={{ maxWidth: '1000px', borderRadius: '15px' }}>
+                    <div className="card-body p-4 p-md-5">
+                        <div className="d-flex justify-content-between align-items-center mb-4">
+                            <div>
+                                <h1 className=" h1tag fw-bold mb-1">Studio Upload</h1>
+                                <p className="text-muted mb-0">Logged in as: <strong>{user.firstName} {user.lastName}</strong></p>
+                            </div>
+                            <Badge bg="primary" className="p-2">Admin Studio 2025</Badge>
+                        </div>
+
+                        <form id="videoForm" onSubmit={handleSubmit}>
+                            <div className="row g-4">
+                                <div className="col-lg-7">
+                                    <label className="fw-bold text-uppercase small text-secondary mb-2">Step 1: Video File</label>
+                                    <div className="drop-zone border-dashed" id="dropZone" ref={dropZoneRef}>
+                                        <div className="py-4">
+                                            <i className="bi bi-cloud-arrow-up fs-1 text-primary"></i>
+                                            <p className="text-muted mt-2">Drag & drop ANY video here or click to browse</p>
+                                        </div>
+                                    </div>
+                                    {/* Accept all video types */}
+                                    <input type="file" id="videoFile" accept="video/*" hidden ref={videoInputRef} />
+
+
+                                    <label className="fw-bold text-uppercase small text-secondary mt-4 mb-2">Step 2: Metadata</label>
+                                    <input type="text" id="title" placeholder="Video Title" required className="form-control form-control-lg mb-3 shadow-sm" />
+                                    <textarea className="form-control mb-3 shadow-sm" placeholder="Tell viewers about your video..." rows="4"></textarea>
+
+                                    <label className="fw-bold text-uppercase small text-secondary mb-2">Step 3: Categorize</label>
+                                    <select className="form-select mb-4 shadow-sm">
+                                        <option>Music</option>
+                                        <option>Education</option>
+                                        <option>Gaming</option>
+                                        <option>Technology</option>
+                                        <option>Other</option>
+                                    </select>
+
+                                    <button type="submit" className="btn btn-primary btn-lg w-100 shadow" disabled={progress > 0 && progress < 100}>
+                                        {progress > 0 && progress < 100 ? 'Uploading...' : 'Publish Video'}
+                                    </button>
+                                </div>
+
+                                <div className="col-lg-5">
+                                    <label className="fw-bold text-uppercase small text-secondary mb-2">Preview & Status</label>
+                                    <div id="preview" className="border rounded bg-light p-3 text-center" style={{ minHeight: '200px', overflowY: 'auto' }} ref={previewRef}>
+                                        <p className="text-muted small mt-5">Video preview will appear here</p>
+                                    </div>
+
+                                    <div className="mt-4">
+                                        <div className="d-flex justify-content-between small mb-1">
+                                            <span>Upload Progress</span>
+                                            <span>{progress}%</span>
+                                        </div>
+                                        <div className="progress" style={{ height: '10px' }}>
+                                            <div className="progress-bar progress-bar-striped progress-bar-animated bg-success"
+                                                ref={progressBarRef}
+                                                style={{ width: `${progress}%` }}
+                                                role="progressbar"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+export default Dashboard;
