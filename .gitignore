@@ -27,3 +27,13 @@ dist-ssr
 .env.*
 client/.env
 server/.env
+
+# Environment variables (secrets)
+.env
+.env.*
+client/.env
+server/.env
+
+# Custom Scripts
+
+AllstartApp.vbs

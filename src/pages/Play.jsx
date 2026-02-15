@@ -17,7 +17,8 @@ const Play = ({ user, setUser }) => {
     const [allVideos, setAllVideos] = useState([]);
     const [currentVideo, setCurrentVideo] = useState(null);
     // ✅ Use API_BASE from .env
-    const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:5000";
+    const API_BASE = "";
+
 
     // 1. Fetch Data
     useEffect(() => {

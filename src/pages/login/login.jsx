@@ -8,20 +8,19 @@ const Login = ({ setUser }) => {
     const [adminPassword, setAdminPassword] = useState("");
     const navigate = useNavigate();
 
-    // ✅ Backend URL from environment variable
-    const API_BASE = process.env.REACT_APP_API_BASE || "http://localhost:5000";
+    // ✅ ফিক্সড: API_BASE এখন সরাসরি রুট পাথ ব্যবহার করবে। 
+    // এতে "Mixed Content" এরর আসবে না এবং ক্লাউডফ্লেয়ারেও পারফেক্টলি কাজ করবে।
+    const API_BASE = "";
 
     const handleSubmit = async (e) => {
         e.preventDefault();
 
-        // VALIDATION: Must have 4 real characters (not just spaces)
         const realLetters = firstName.replace(/\s/g, "");
         if (realLetters.length < 4) {
             return alert("First Name must have at least 4 letters.");
         }
 
         try {
-            // We send lastName as an empty string if it's not provided
             const payload = {
                 firstName: firstName.trim(),
                 lastName: lastName ? lastName.trim() : "",
@@ -30,6 +29,7 @@ const Login = ({ setUser }) => {
 
             if (isAdmin) payload.password = adminPassword;
 
+            // URL টা এখন হবে "/api/auth/check"
             const res = await fetch(`${API_BASE}/api/auth/check`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
@@ -50,7 +50,7 @@ const Login = ({ setUser }) => {
 
         } catch (err) {
             console.error("Error:", err);
-            alert("Server connection failed");
+            alert("Server connection failed. Please try again.");
         }
     };
 
@@ -67,7 +67,7 @@ const Login = ({ setUser }) => {
                             placeholder="Required (Min 4 letters)"
                             value={firstName}
                             onChange={(e) => setFirstName(e.target.value)}
-                            required /* ONLY First Name is required */
+                            required
                             style={{ width: "100%", padding: "10px", marginTop: "5px", borderRadius: "5px", border: "1px solid #ddd" }}
                         />
                     </div>
@@ -79,7 +79,6 @@ const Login = ({ setUser }) => {
                             placeholder="Optional"
                             value={lastName}
                             onChange={(e) => setLastName(e.target.value)}
-                            /* NO 'required' attribute here */
                             style={{ width: "100%", padding: "10px", marginTop: "5px", borderRadius: "5px", border: "1px solid #ddd" }}
                         />
                     </div>

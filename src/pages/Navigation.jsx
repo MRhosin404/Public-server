@@ -11,7 +11,8 @@ const Navigation = ({ user, setUser }) => {
     const navigate = useNavigate();
 
     // ✅ Use API_BASE from .env
-    const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:5000";
+    const API_BASE = "";
+
 
     useEffect(() => {
         fetch(`${API_BASE}/api/genres`)
@@ -60,7 +61,7 @@ const Navigation = ({ user, setUser }) => {
                     <div className="logo">
                         <div className="logo-icon"></div>
                         <div className="logo-text">
-                            Movie<span>Player</span>
+                            Movie<span> Player</span>
                         </div>
                     </div>
                 </a>

@@ -18,7 +18,8 @@ const AdminCRUD = ({ user, setUser }) => {
     const [editData, setEditData] = useState({ title: "", description: "", category: "" });
 
     // ✅ Use API_BASE from environment variable
-    const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:5000";
+    const API_BASE = "";
+
 
     const fetchVideos = async () => {
         try {

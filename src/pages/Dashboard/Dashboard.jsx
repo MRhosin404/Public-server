@@ -14,10 +14,12 @@ const Dashboard = ({ user, setUser }) => {
     const previewRef = useRef(null);
     const progressBarRef = useRef(null);
     const uploadPieChartRef = useRef(null);
-    // ✅ Use API_BASE from .env
-    const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:5000";
+
+    // ✅ Use API_BASE as empty for Cloudflare/Production
+    const API_BASE = "";
 
     const [progress, setProgress] = useState(0);
+    const [isUploading, setIsUploading] = useState(false); // ✅ বাটন লক করার জন্য নতুন স্টেট
 
     function updateProgressUI(percent) {
         const p = Math.round(percent);
@@ -38,14 +40,18 @@ const Dashboard = ({ user, setUser }) => {
 
         if (!dropZone || !videoInput || !preview) return;
 
-        dropZone.onclick = () => videoInput.click();
+        dropZone.onclick = () => {
+            if (!isUploading) videoInput.click(); // আপলোড চলাকালীন ক্লিক বন্ধ
+        };
+
         dropZone.ondragover = e => {
             e.preventDefault();
-            dropZone.classList.add('dragover');
+            if (!isUploading) dropZone.classList.add('dragover');
         };
         dropZone.ondragleave = () => dropZone.classList.remove('dragover');
         dropZone.ondrop = e => {
             e.preventDefault();
+            if (isUploading) return; // আপলোড চলাকালীন ড্রপ বন্ধ
             dropZone.classList.remove('dragover');
             videoInput.files = e.dataTransfer.files;
             previewFiles();
@@ -60,19 +66,16 @@ const Dashboard = ({ user, setUser }) => {
             if (videoInput.files && videoInput.files[0]) {
                 const file = videoInput.files[0];
 
-                // AUTO-FILL TITLE LOGIC
                 const fileNameWithOutExtension = file.name.replace(/\.[^/.]+$/, "");
                 const cleanTitle = fileNameWithOutExtension.replace(/[_-]/g, " ");
                 const titleInput = document.getElementById("title");
                 if (titleInput) titleInput.value = cleanTitle;
 
-                // Handle Video Preview
                 Array.from(videoInput.files).forEach(file => {
                     const ext = file.name.split('.').pop().toLowerCase();
                     const browserSupported = ['mp4', 'webm', 'ogg'].includes(ext);
 
                     if (!browserSupported) {
-                        // Show info box for formats like MKV/AVI/WMV that browsers can't play natively
                         const info = document.createElement('div');
                         info.className = "alert alert-warning mt-2 small";
                         info.innerHTML = `<strong>${file.name}</strong><br/>Browser preview not supported for .${ext}, but it will upload and process correctly.`;
@@ -88,15 +91,6 @@ const Dashboard = ({ user, setUser }) => {
                     }
                 });
             }
-
-            if (thumbInput && thumbInput.files[0]) {
-                const img = document.createElement('img');
-                img.src = URL.createObjectURL(thumbInput.files[0]);
-                img.style.width = '100%';
-                img.style.marginTop = '10px';
-                img.style.borderRadius = '8px';
-                preview.appendChild(img);
-            }
             updateProgressUI(0);
         }
 
@@ -104,12 +98,15 @@ const Dashboard = ({ user, setUser }) => {
             dropZone.onclick = null;
             videoInput.onchange = null;
         };
-    }, []);
+    }, [isUploading]); // isUploading ডিপেন্ডেন্সি যোগ করা হয়েছে
 
     const handleSubmit = e => {
         e.preventDefault();
         const videoFile = videoInputRef.current.files[0];
         if (!videoFile) return alert("Select video first");
+
+        // ✅ আপলোড শুরু - বাটন ডিজেবল
+        setIsUploading(true);
 
         const formData = new FormData();
         const myRealName = user ? `${user.firstName} ${user.lastName}` : "Unknown User";
@@ -137,7 +134,14 @@ const Dashboard = ({ user, setUser }) => {
             } else {
                 alert("Upload failed. Make sure the server is running.");
                 updateProgressUI(0);
+                setIsUploading(false); // ব্যর্থ হলে বাটন আবার সচল করা
             }
+        };
+
+        xhr.onerror = () => {
+            alert("Network error occurred.");
+            setIsUploading(false);
+            updateProgressUI(0);
         };
 
         xhr.send(formData);
@@ -174,22 +178,27 @@ const Dashboard = ({ user, setUser }) => {
                             <div className="row g-4">
                                 <div className="col-lg-7">
                                     <label className="fw-bold text-uppercase small text-secondary mb-2">Step 1: Video File</label>
-                                    <div className="drop-zone border-dashed" id="dropZone" ref={dropZoneRef}>
+                                    <div
+                                        className={`drop-zone border-dashed ${isUploading ? 'pe-none opacity-50' : ''}`}
+                                        id="dropZone"
+                                        ref={dropZoneRef}
+                                    >
                                         <div className="py-4">
                                             <i className="bi bi-cloud-arrow-up fs-1 text-primary"></i>
-                                            <p className="text-muted mt-2">Drag & drop ANY video here or click to browse</p>
+                                            <p className="text-muted mt-2">
+                                                {isUploading ? "Upload in progress..." : "Drag & drop ANY video here or click to browse"}
+                                            </p>
                                         </div>
                                     </div>
-                                    {/* Accept all video types */}
-                                    <input type="file" id="videoFile" accept="video/*" hidden ref={videoInputRef} />
+                                    <input type="file" id="videoFile" accept="video/*" hidden ref={videoInputRef} disabled={isUploading} />
 
 
                                     <label className="fw-bold text-uppercase small text-secondary mt-4 mb-2">Step 2: Metadata</label>
-                                    <input type="text" id="title" placeholder="Video Title" required className="form-control form-control-lg mb-3 shadow-sm" />
-                                    <textarea className="form-control mb-3 shadow-sm" placeholder="Tell viewers about your video..." rows="4"></textarea>
+                                    <input type="text" id="title" placeholder="Video Title" required className="form-control form-control-lg mb-3 shadow-sm" disabled={isUploading} />
+                                    <textarea className="form-control mb-3 shadow-sm" placeholder="Tell viewers about your video..." rows="4" disabled={isUploading}></textarea>
 
                                     <label className="fw-bold text-uppercase small text-secondary mb-2">Step 3: Categorize</label>
-                                    <select className="form-select mb-4 shadow-sm">
+                                    <select className="form-select mb-4 shadow-sm" disabled={isUploading}>
                                         <option>Music</option>
                                         <option>Education</option>
                                         <option>Gaming</option>
@@ -197,8 +206,9 @@ const Dashboard = ({ user, setUser }) => {
                                         <option>Other</option>
                                     </select>
 
-                                    <button type="submit" className="btn btn-primary btn-lg w-100 shadow" disabled={progress > 0 && progress < 100}>
-                                        {progress > 0 && progress < 100 ? 'Uploading...' : 'Publish Video'}
+                                    {/* ✅ বাটনটি আপলোড চলাকালীন ডিজেবল থাকবে */}
+                                    <button type="submit" className="btn btn-primary btn-lg w-100 shadow" disabled={isUploading}>
+                                        {isUploading ? (progress < 100 ? `Uploading ${Math.round(progress)}%` : 'Processing... Please wait') : 'Publish Video'}
                                     </button>
                                 </div>
 
@@ -211,7 +221,7 @@ const Dashboard = ({ user, setUser }) => {
                                     <div className="mt-4">
                                         <div className="d-flex justify-content-between small mb-1">
                                             <span>Upload Progress</span>
-                                            <span>{progress}%</span>
+                                            <span>{Math.round(progress)}%</span>
                                         </div>
                                         <div className="progress" style={{ height: '10px' }}>
                                             <div className="progress-bar progress-bar-striped progress-bar-animated bg-success"

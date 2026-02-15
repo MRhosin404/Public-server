@@ -1,0 +1,18 @@
+Set WshShell = CreateObject("WScript.Shell")
+
+' ১. আপনার প্রোজেক্টের ফোল্ডারে ঢোকা এবং সার্ভার চালু করা
+strPath = "M:\Design\Present Project\React-player\backend"
+WshShell.CurrentDirectory = strPath
+
+' ২. ব্যাকগ্রাউন্ডে npm start চালু করা (কোনো উইন্ডো আসবে না)
+WshShell.Run "cmd /c npm start", 0, False
+
+' ৩. সার্ভার রেডি হওয়ার জন্য ৩০ সেকেন্ড অপেক্ষা করা
+WScript.Sleep 30000
+
+' ৪. ব্যাকগ্রাউন্ডে Serveo টানেল চালু করা (কোনো উইন্ডো আসবে না)
+' আপনার ফিক্সড ডোমেইন deloyer-movies12 ব্যবহার করা হয়েছে
+sshCommand = "ssh -o ServerAliveInterval=60 -R deloyer-movies12:80:127.0.0.1:5000 serveo.net"
+WshShell.Run "cmd /c " & sshCommand, 0, False
+
+Set WshShell = Nothing

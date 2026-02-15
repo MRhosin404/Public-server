@@ -6,11 +6,11 @@ const Uploads = ({ user, setUser }) => {
     const videoInputRef = useRef(null);
     const [progress, setProgress] = useState(0);
     const [videoTitle, setVideoTitle] = useState("");
+    const [description, setDescription] = useState("");
+    const [isUploading, setIsUploading] = useState(false); // ✅ নতুন স্টেট বাটন লক করার জন্য
 
-    // ✅ Use API_BASE from .env
-    const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:5000";
+    const API_BASE = "";
 
-    // Auto-fill Title from filename
     const handleFileChange = (e) => {
         const file = e.target.files[0];
         if (file) {
@@ -23,10 +23,10 @@ const Uploads = ({ user, setUser }) => {
     const handleSubmit = (e) => {
         e.preventDefault();
         const file = videoInputRef.current.files[0];
-        const description = document.getElementById("description").value;
 
         if (!file) return alert("Select a video file");
 
+        setIsUploading(true); // ✅ বাটন সাথে সাথে ডিজেবল করে দেওয়া হলো
         const formData = new FormData();
         const myRealName = user ? `${user.firstName} ${user.lastName}` : "Regular User";
 
@@ -51,12 +51,19 @@ const Uploads = ({ user, setUser }) => {
                 alert(`Upload complete!`);
                 videoInputRef.current.value = "";
                 setVideoTitle("");
-                document.getElementById("description").value = "";
+                setDescription("");
                 setProgress(0);
             } else {
                 alert(`Upload failed`);
                 setProgress(0);
             }
+            setIsUploading(false); // ✅ কাজ শেষ হওয়ার পর বাটন আবার সচল হবে
+        };
+
+        xhr.onerror = () => {
+            alert("Network Error!");
+            setIsUploading(false);
+            setProgress(0);
         };
 
         xhr.send(formData);
@@ -82,6 +89,7 @@ const Uploads = ({ user, setUser }) => {
                                 accept="video/*"
                                 onChange={handleFileChange}
                                 required
+                                disabled={isUploading} // ✅ আপলোড চলাকালীন ফাইল পরিবর্তন বন্ধ
                                 style={{ width: "100%", padding: "12px", border: "2px dashed #ddd", borderRadius: "8px", background: "white" }}
                             />
                         </div>
@@ -94,36 +102,38 @@ const Uploads = ({ user, setUser }) => {
                                 onChange={(e) => setVideoTitle(e.target.value)}
                                 placeholder="Enter title"
                                 required
+                                disabled={isUploading} // ✅ টাইটেল পরিবর্তন বন্ধ
                                 style={{ width: "100%", padding: "12px", border: "1px solid #ddd", borderRadius: "8px" }}
                             />
-                            <small style={{ color: "#888" }}>We auto-filled this from your filename, but you can change it.</small>
                         </div>
 
                         <div style={{ marginBottom: "25px" }}>
                             <label style={{ display: "block", marginBottom: "8px", fontWeight: "bold", fontSize: "0.9rem" }}>Description</label>
                             <textarea
-                                id="description"
+                                value={description}
+                                onChange={(e) => setDescription(e.target.value)}
                                 placeholder="Tell viewers about your video..."
+                                disabled={isUploading} // ✅ ডেসক্রিপশন পরিবর্তন বন্ধ
                                 style={{ width: "100%", height: "120px", padding: "12px", border: "1px solid #ddd", borderRadius: "8px", resize: "none" }}
                             ></textarea>
                         </div>
 
                         <button
                             type="submit"
-                            disabled={progress > 0 && progress < 100}
+                            disabled={isUploading} // ✅ এখানে বাটন ডিজেবল হচ্ছে
                             style={{
                                 width: "100%",
                                 padding: "15px",
-                                background: "#007bff",
+                                background: isUploading ? "#ccc" : "#007bff",
                                 color: "white",
                                 border: "none",
                                 borderRadius: "8px",
-                                cursor: progress > 0 ? "not-allowed" : "pointer",
+                                cursor: isUploading ? "not-allowed" : "pointer",
                                 fontWeight: "bold",
                                 fontSize: "1rem"
                             }}
                         >
-                            {progress > 0 && progress < 100 ? `Uploading (${progress}%)` : "Publish Video"}
+                            {isUploading ? (progress < 100 ? `Uploading (${progress}%)` : "Processing...") : "Publish Video"}
                         </button>
                     </form>
 

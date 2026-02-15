@@ -13,7 +13,8 @@ const Home = ({ user, setUser }) => {
     const { width } = useWindowDimensions();
 
     // ✅ Use API_BASE from env
-    const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:5000";
+    const API_BASE = "";
+
 
     useEffect(() => {
         fetch(`${API_BASE}/api/videos`)
